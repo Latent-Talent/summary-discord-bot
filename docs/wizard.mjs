@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const labels=['Discord bot','Groq AI','Cloudflare database','Automatic deployment','Subject configuration','Activate','Verify'];
 let done=labels.map(()=>false),current=0;
 try{const saved=JSON.parse(localStorage.getItem('winn-guide-v1')||'null');if(Array.isArray(saved)&&saved.length===labels.length)done=saved.map(x=>x===true);}catch{}
-current=done.includes(false)?done.indexOf(false):0;
+current=location.hash==='#subject'?4:done.includes(false)?done.indexOf(false):0;
 const status=t=>{$('feedback').textContent=t};
 function save(){try{localStorage.setItem('winn-guide-v1',JSON.stringify(done))}catch{}}
 function render(){
@@ -13,7 +13,7 @@ function render(){
  $('back').disabled=current===0;$('next').textContent=current===labels.length-1?'Mark verified':'Mark done & continue';
 }
 $('back').onclick=()=>{current=Math.max(0,current-1);render();status('')};
-$('next').onclick=()=>{done[current]=true;save();if(current<labels.length-1){current++;render();status('Step marked complete.')}else{render();status('Verification marked complete. Check Cloudflare for actual run status.')}};
+$('next').onclick=()=>{done[current]=true;save();if(current<labels.length-1){current++;render();status('Step marked complete.')}else{render();status('Verification marked complete. Open Dashboard to check live status.')}};
 $('reset').onclick=()=>{if(!confirm('Reset the saved completion checkmarks?'))return;done=labels.map(()=>false);current=0;save();render();status('Progress reset.')};
 function updateDb(){try{$('db-commands').textContent=databaseCommands($('db').value);$('db-error').textContent='Commands ready. Review the configuration before committing.';$('copy-db').disabled=false;}catch(e){$('db-commands').textContent='';$('db-error').textContent=e.message;$('copy-db').disabled=true}}
 $('db').addEventListener('input',updateDb);

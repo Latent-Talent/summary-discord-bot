@@ -8,6 +8,12 @@ Subject-focused daily extraction using Discord REST, Groq, Cloudflare Workers/Wo
 
 For local preview: `python3 -m http.server 8080 --directory docs` and open http://localhost:8080. Run generator tests with `node --test tests/wizard.test.mjs`.
 
+## Management dashboard
+
+[Open dashboard](https://latent-talent.github.io/summary-discord-bot/dashboard.html) (after Pages publishing). Use it to resume setup, find service settings, generate configuration through the wizard and view authenticated read-only runtime status. No GitHub Actions secrets are required. Discord and Groq credentials remain native Cloudflare secrets.
+
+Optional live status: after Worker deployment, generate a unique lowercase 64-character hexadecimal token with `openssl rand -hex 32`. Add it to the Worker runtime secrets as DASHBOARD_TOKEN. The workers.dev route is enabled by default for the read-only dashboard; the endpoint fails closed without the token. Preview URLs remain disabled. In Cloudflare copy the exact winn-bot workers.dev URL, then enter that URL and DASHBOARD_TOKEN on the dashboard. The dashboard token is not the Discord or Groq key, is never stored in browser storage, and can be rotated in Cloudflare. The status endpoint only returns service presence, approval state, aggregate database counts and ten recent run states, not private message content or credential values. Status refreshes are manual. Secret presence is not a connection test. The dashboard does not write to Cloudflare, and commands/settings links guide all privileged operations. Do not enable the status endpoint if you do not need it (set workers_dev=false or remove DASHBOARD_TOKEN).
+
 ## One-time setup and automatic deployment
 
 1. Create a Discord application at https://discord.com/developers/applications. On Bot enable Message Content Intent and generate a bot token. On Installation enable Guild Install, bot scope, View Channels, Read Message History and Send Messages (only where needed); invite it to an authorized server. Enable Discord Developer Mode and copy server ID, source channel IDs and output channel ID. Do not grant Administrator. Keep the output accessible only to people authorized to see all sources.
@@ -68,4 +74,4 @@ This is the v0.1 foundation, not a production-ready service. Local core tests we
 
 ## Development
 
-Node.js 22.13+; npm install, npm test, npm run check. Use npm run check:core for non-Cloudflare modules. The runtime has no public HTTP admin endpoints. Next: durable checkpoints, quota metering, synthesis and vector indexing outbox.
+Node.js 22.13+; npm install, npm test, npm run check. Use npm run check:core for non-Cloudflare modules. The runtime exposes only an optional token-authenticated read-only status endpoint; it has no HTTP write/admin endpoints. Next: durable checkpoints, quota metering, synthesis and vector indexing outbox.

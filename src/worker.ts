@@ -6,8 +6,9 @@ import {GroqExtractor} from './providers.ts';
 import {Repository} from './storage.ts';
 import type {Database} from './storage.ts';
 import {extractPage,buildReport} from './pipeline.ts';
+import {dashboardStatus} from './admin.ts';
 type Params={topic:Topic;start:string;end:string};
-interface Env { DB:Database; DAILY:Workflow<Params>; DISCORD_TOKEN:string; GROQ_API_KEY:string; PROCESSING_APPROVED?:string }
+interface Env { DB:Database; DAILY:Workflow<Params>; DISCORD_TOKEN:string; GROQ_API_KEY:string; PROCESSING_APPROVED?:string; DASHBOARD_TOKEN?:string }
 export class DailyDigest extends WorkflowEntrypoint<Env,Params> {
   async run(event:WorkflowEvent<Params>,step:WorkflowStep){
     const {topic,start,end}=event.payload;
@@ -39,7 +40,7 @@ export class DailyDigest extends WorkflowEntrypoint<Env,Params> {
   }
 }
 export default {
-  fetch(){return new Response('Winn Bot — scheduled worker');},
+  fetch(request:Request,env:Env){return dashboardStatus(request,env);},
   async scheduled(controller:ScheduledController,env:Env){
     if(env.PROCESSING_APPROVED!=='true')return;
     const {start,end}=previousUtcDay(new Date(controller.scheduledTime));

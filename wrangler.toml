@@ -1,7 +1,7 @@
 name = "winn-bot"
 main = "src/worker.ts"
 compatibility_date = "2026-10-01"
-workers_dev = false
+workers_dev = true
 preview_urls = false
 keep_vars = true
 
