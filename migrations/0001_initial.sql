@@ -1,0 +1,12 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE topics(id TEXT PRIMARY KEY,guild_id TEXT NOT NULL,name TEXT NOT NULL,subject TEXT NOT NULL,include_json TEXT NOT NULL DEFAULT '[]',exclude_json TEXT NOT NULL DEFAULT '[]',channels_json TEXT NOT NULL,output_channel TEXT NOT NULL,enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1)));
+CREATE TABLE runs(id TEXT PRIMARY KEY,topic_id TEXT NOT NULL REFERENCES topics(id) ON DELETE CASCADE,window_start TEXT NOT NULL,window_end TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('running','ready','publishing','published','failed')),discord_message_id TEXT,UNIQUE(topic_id,window_start,window_end));
+CREATE TABLE findings(id TEXT PRIMARY KEY,topic_id TEXT NOT NULL REFERENCES topics(id) ON DELETE CASCADE,title TEXT NOT NULL,detail TEXT NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,created_at TEXT NOT NULL,embedding_state TEXT NOT NULL DEFAULT 'pending' CHECK(embedding_state IN ('pending','indexed','error')));
+CREATE TABLE finding_sources(finding_id TEXT NOT NULL REFERENCES findings(id) ON DELETE CASCADE,message_id TEXT NOT NULL,channel_id TEXT NOT NULL,PRIMARY KEY(finding_id,message_id));
+CREATE INDEX sources_message ON finding_sources(message_id);
+CREATE INDEX findings_topic_date ON findings(topic_id,created_at);
+CREATE TABLE run_findings(run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,finding_id TEXT NOT NULL REFERENCES findings(id) ON DELETE CASCADE,PRIMARY KEY(run_id,finding_id));
+CREATE VIRTUAL TABLE findings_fts USING fts5(title,detail,content='findings',content_rowid='rowid');
+CREATE TRIGGER findings_ai AFTER INSERT ON findings BEGIN INSERT INTO findings_fts(rowid,title,detail) VALUES(new.rowid,new.title,new.detail); END;
+CREATE TRIGGER findings_ad AFTER DELETE ON findings BEGIN INSERT INTO findings_fts(findings_fts,rowid,title,detail) VALUES('delete',old.rowid,old.title,old.detail); END;
+CREATE TRIGGER findings_au AFTER UPDATE OF title,detail ON findings BEGIN INSERT INTO findings_fts(findings_fts,rowid,title,detail) VALUES('delete',old.rowid,old.title,old.detail); INSERT INTO findings_fts(rowid,title,detail) VALUES(new.rowid,new.title,new.detail); END;
