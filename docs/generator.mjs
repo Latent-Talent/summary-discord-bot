@@ -16,7 +16,5 @@ export function databaseCommands(value){
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id))throw Error('Enter a valid D1 database UUID.');
  return 'sed -i "s/REPLACE_WITH_D1_DATABASE_ID/'+id+'/g" wrangler.toml\n'+
  'grep -F \'database_id = "'+id+'"\' wrangler.toml && npx wrangler d1 migrations apply winn-bot --local && npx wrangler d1 migrations apply winn-bot --remote\n'+
- 'git diff -- wrangler.toml\n'+
- '# After verifying migrations succeeded and the diff is correct:\n'+
- 'git add wrangler.toml\ngit commit -m "Configure D1 binding"\ngit push origin main';
+ 'git diff -- wrangler.toml';
 }
