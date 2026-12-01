@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const labels=['Discord bot','Groq AI','Cloudflare database','Automatic deployment','Subject configuration','Activate','Verify'];
 let done=labels.map(()=>false),current=0;
 try{const saved=JSON.parse(localStorage.getItem('winn-guide-v1')||'null');if(Array.isArray(saved)&&saved.length===labels.length)done=saved.map(x=>x===true);}catch{}
-current=location.hash==='#subject'?4:done.includes(false)?done.indexOf(false):0;
+current=location.hash==='#deployment'?3:location.hash==='#subject'?4:done.includes(false)?done.indexOf(false):0;
 const status=t=>{$('feedback').textContent=t};
 function save(){try{localStorage.setItem('winn-guide-v1',JSON.stringify(done))}catch{}}
 function render(){
