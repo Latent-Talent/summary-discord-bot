@@ -2,6 +2,12 @@
 
 Subject-focused daily extraction using Discord REST, Groq, Cloudflare Workers/Workflows and D1. Optional Vectorize adapter and FTS5 index are included; semantic indexing is not wired into the daily job yet.
 
+## Interactive setup wizard
+
+[Open the setup wizard](https://latent-talent.github.io/summary-discord-bot/) after GitHub Pages is enabled. In repository Settings → Pages, choose Deploy from a branch, main, /docs, then Save. The wizard is static, generates SQL and commands locally, and never asks for API credentials. Only self-reported completion checkmarks are persisted in the browser. The guide auto-publishes with changes to main. Optionally exclude `docs/*` in Cloudflare Workers build watch paths.
+
+For local preview: `python3 -m http.server 8080 --directory docs` and open http://localhost:8080. Run generator tests with `node --test tests/wizard.test.mjs`.
+
 ## One-time setup and automatic deployment
 
 1. Create a Discord application at https://discord.com/developers/applications. On Bot enable Message Content Intent and generate a bot token. On Installation enable Guild Install, bot scope, View Channels, Read Message History and Send Messages (only where needed); invite it to an authorized server. Enable Discord Developer Mode and copy server ID, source channel IDs and output channel ID. Do not grant Administrator. Keep the output accessible only to people authorized to see all sources.
